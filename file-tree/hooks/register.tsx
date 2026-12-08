@@ -32,10 +32,11 @@ const { theme } = makeColors({
     },
   },
 })
+// 実験: 独自配色が面を不透明に塗って背景を隠していないか確かめるため、colors を外す
+void theme
 const LOOK: ThemeSetArgs = {
-  colors: theme,
   overrideColorScheme: 'dark',
-  backdrop: { scene: 'constellations', glass: { blur: 2, opacity: 0.2 } },
+  backdrop: { scene: 'constellations' },
 }
 
 const join = (a: string, b: string) => a.replace(/\/+$/, '') + '/' + b
@@ -48,7 +49,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     try {
       const set = await $.theme.set(LOOK)
-      $.ui.toast('theme: ' + JSON.stringify(set))
+      if (!set.isDrawn) $.ui.status(set.reason)
     } catch (err) {
       $.ui.toast('theme error: ' + String(err))
     }
