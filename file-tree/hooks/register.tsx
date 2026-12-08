@@ -41,7 +41,8 @@ const LOOK: ThemeSetArgs = {
 const join = (a: string, b: string) => a.replace(/\/+$/, '') + '/' + b
 const IGNORE = new Set(['.git', 'node_modules'])
 
-let shown = false
+let calls = 0
+let seen = ''
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -61,10 +62,8 @@ export const register: Register = on => {
   on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
     if (e.surface !== 'desktop' && e.surface !== 'mobile') return next(e)
     const { Svg } = $.ui.resolve(e)
-    if (!shown) {
-      shown = true
-      $.ui.toast('backdrop hook: surface=' + e.surface + ' glass=' + JSON.stringify(e.props.glass))
-    }
+    calls += 1
+    seen = e.surface + ' ' + e.requestId + ' ' + e.props.plugin
     return <Svg source={SCENE} alt="星座の夜空" isInteractive />
   })
 
@@ -139,6 +138,7 @@ export const register: Register = on => {
       <Box flexDirection="column">
         <Text bold>{base.split('/').pop() || '/'}</Text>
         <Text dimColor>追加先: {rel}</Text>
+        <Text dimColor>bg呼出 {calls} {seen}</Text>
         <Input key="newname" placeholder="＋ ファイル名" onSubmit={v => create(v, false)} />
         <Input key="newdir" placeholder="＋ フォルダ名" onSubmit={v => create(v, true)} />
         <Box>
