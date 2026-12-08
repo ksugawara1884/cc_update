@@ -41,6 +41,8 @@ const LOOK: ThemeSetArgs = {
 const join = (a: string, b: string) => a.replace(/\/+$/, '') + '/' + b
 const IGNORE = new Set(['.git', 'node_modules'])
 
+let shown = false
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     try {
@@ -59,6 +61,10 @@ export const register: Register = on => {
   on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
     if (e.surface !== 'desktop' && e.surface !== 'mobile') return next(e)
     const { Svg } = $.ui.resolve(e)
+    if (!shown) {
+      shown = true
+      $.ui.toast('backdrop hook: surface=' + e.surface + ' glass=' + JSON.stringify(e.props.glass))
+    }
     return <Svg source={SCENE} alt="星座の夜空" isInteractive />
   })
 
