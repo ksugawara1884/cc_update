@@ -1,5 +1,8 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { Register, ThemeSetArgs } from 'claude-code'
+
+import { makeColors } from './make-colors.js'
+import { SCENE } from './scene.js'
 
 const PANE = 'file-tree'
 const sh = (k: string) => ({ shape: k + '-1' })
@@ -10,16 +13,53 @@ const armed = atom({ plugin: 'file-tree', key: 'armed' } as const, '', sh('armed
 const tick = atom({ plugin: 'file-tree', key: 'tick' } as const, 0, sh('tick'))
 const note = atom({ plugin: 'file-tree', key: 'note' } as const, '', sh('note'))
 
+// 夜空に合わせた暗めの配色（ダーク専用）
+const { theme } = makeColors({
+  label: 'Constellations',
+  roles: { accent: '#8fa8ff', danger: '#ff7a7a', success: '#7fd6a0', warning: '#e8b865', pro: '#b79bff' },
+  only: 'dark',
+  dark: {
+    gray: {
+      anchors: {
+        'surface-0': '#080b16',
+        'surface-1': '#0e1324',
+        'surface-2': '#141a30',
+        'surface-3': '#1a2140',
+        'text-primary': '#eef1ff',
+        'text-secondary': '#c3cbe8',
+        'text-muted': '#9aa5cc',
+      },
+    },
+  },
+})
+const LOOK: ThemeSetArgs = {
+  colors: theme,
+  overrideColorScheme: 'dark',
+  backdrop: { scene: 'constellations', glass: { blur: 6, opacity: 0.55 } },
+}
+
 const join = (a: string, b: string) => a.replace(/\/+$/, '') + '/' + b
 const IGNORE = new Set(['.git', 'node_modules'])
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    try {
+      const set = await $.theme.set(LOOK)
+      if (!set.isDrawn) $.ui.status(set.reason)
+    } catch (err) {
+      $.ui.log(String(err))
+    }
     await update($, root, () => e.cwd)
     await update($, target, () => e.cwd)
     await $.command.register({ name: 'file-tree', description: 'ファイルツリーのパネルを開く' })
     void $.ui.open({ id: PANE, title: 'Files' })
     return next(e)
+  })
+
+  on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
+    if (e.surface !== 'desktop' && e.surface !== 'mobile') return next(e)
+    const { Svg } = $.ui.resolve(e)
+    return <Svg source={SCENE} alt="星座の夜空" isInteractive />
   })
 
   on('command.run', { command: 'file-tree' }, async $ => {
