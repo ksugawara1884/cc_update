@@ -36,7 +36,7 @@ const { theme } = makeColors({
 void theme
 const LOOK: ThemeSetArgs = {
   overrideColorScheme: 'dark',
-  backdrop: { scene: 'constellations' },
+  backdrop: { scene: 'constellations', glass: { blur: 0, opacity: 0 } },
 }
 
 const join = (a: string, b: string) => a.replace(/\/+$/, '') + '/' + b
@@ -66,7 +66,7 @@ export const register: Register = on => {
     const { Svg } = $.ui.resolve(e)
     calls += 1
     seen = e.surface + ' ' + e.requestId + ' ' + e.props.plugin
-    return <Svg source={TEST} alt="星座の夜空" isInteractive />
+    return <Svg source={TEST} alt="星座の夜空" />
   })
 
   on('command.run', { command: 'file-tree' }, async $ => {
