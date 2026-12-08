@@ -38,6 +38,21 @@ const LOOK: ThemeSetArgs = {
   backdrop: { scene: 'constellations', glass: { blur: 2, opacity: 0.2 } },
 }
 
+const KIND: Record<string, string> = { five_hour: '5時間', seven_day: '7日間', spend_limit: '利用上限' }
+const bar = (pct: number, n = 16) => {
+  const on = Math.max(0, Math.min(n, Math.round((pct / 100) * n)))
+  return '█'.repeat(on) + '░'.repeat(n - on)
+}
+const left = (iso: string | undefined) => {
+  if (!iso) return ''
+  const ms = Date.parse(iso) - Date.now()
+  if (!(ms > 0)) return ''
+  const m = Math.round(ms / 60000)
+  const d = Math.floor(m / 1440)
+  const h = Math.floor((m % 1440) / 60)
+  return d > 0 ? `リセットまで ${d}日${h}時間` : h > 0 ? `リセットまで ${h}時間${m % 60}分` : `リセットまで ${m}分`
+}
+
 const join = (a: string, b: string) => a.replace(/\/+$/, '') + '/' + b
 const IGNORE = new Set(['.git', 'node_modules'])
 
@@ -62,6 +77,11 @@ export const register: Register = on => {
     return <Svg source={SCENE} alt="星座の夜空" />
   })
 
+  on('session.measure', async ($, e, next) => {
+    await update($, tick, n => n + 1)
+    return next(e)
+  })
+
   on('command.run', { command: 'file-tree' }, async $ => {
     await $.ui.open({ id: PANE, title: 'Files' })
     return { text: 'ファイルツリーを開きました。' }
@@ -77,6 +97,15 @@ export const register: Register = on => {
     const arm = await read($, armed)
     const msg = await read($, note)
     await read($, tick)
+    let limits: { kind: string; percentUsed: number; resetsAt?: string }[] = []
+    let ctx: number | undefined
+    try {
+      const u = await $.session.usage()
+      limits = u.rateLimits
+      ctx = u.context.percent
+    } catch {
+      /* 取得できない環境では表示しない */
+    }
     const refresh = () => update($, tick, n => n + 1)
     const say = (s: string) => update($, note, () => s)
 
@@ -134,6 +163,17 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column">
         {Svg && <Svg source={BANNER} alt="星座" />}
+        <Text bold>プランの使用量</Text>
+        {limits.length === 0 && <Text dimColor>取得できません（サブスクリプション外、または最初の応答前）</Text>}
+        {limits.map(l => (
+          <Box key={l.kind} flexDirection="column">
+            <Text color={l.percentUsed >= 90 ? 'red' : l.percentUsed >= 70 ? 'yellow' : undefined}>
+              {KIND[l.kind] ?? l.kind} {bar(l.percentUsed)} {l.percentUsed}%
+            </Text>
+            {left(l.resetsAt) !== '' && <Text dimColor>{left(l.resetsAt)}</Text>}
+          </Box>
+        ))}
+        {ctx !== undefined && <Text dimColor>コンテキスト {bar(ctx)} {ctx}%</Text>}
         <Text bold>{base.split('/').pop() || '/'}</Text>
         <Text dimColor>追加先: {rel}</Text>
         <Input key="newname" placeholder="＋ ファイル名" onSubmit={v => create(v, false)} />
