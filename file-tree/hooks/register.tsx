@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { Register, ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
-import { SCENE } from './scene.js'
+import { BANNER, SCENE } from './scene.js'
 
 const PANE = 'file-tree'
 const sh = (k: string) => ({ shape: k + '-1' })
@@ -68,7 +68,9 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text, Button, Input } = $.ui.resolve(e)
+    const ui = $.ui.resolve(e)
+    const { Box, Text, Button, Input } = ui
+    const Svg = 'Svg' in ui ? ui.Svg : undefined
     const base = await read($, root)
     const opened = await read($, open)
     const dest = (await read($, target)) || base
@@ -131,6 +133,7 @@ export const register: Register = on => {
     const rel = dest === base ? '/' : dest.slice(base.length)
     return (
       <Box flexDirection="column">
+        {Svg && <Svg source={BANNER} alt="星座" />}
         <Text bold>{base.split('/').pop() || '/'}</Text>
         <Text dimColor>追加先: {rel}</Text>
         <Input key="newname" placeholder="＋ ファイル名" onSubmit={v => create(v, false)} />
