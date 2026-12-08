@@ -45,9 +45,9 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     try {
       const set = await $.theme.set(LOOK)
-      if (!set.isDrawn) $.ui.status(set.reason)
+      $.ui.toast('theme: ' + JSON.stringify(set))
     } catch (err) {
-      $.ui.log(String(err))
+      $.ui.toast('theme error: ' + String(err))
     }
     await update($, root, () => e.cwd)
     await update($, target, () => e.cwd)
