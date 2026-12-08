@@ -1,0 +1,6 @@
+{
+  "name": "cc-update",
+  "description": "file-tree mod の配布用マーケットプレイス",
+  "owner": { "name": "ksugawara1884" },
+  "plugins": [{ "name": "file-tree", "source": "./file-tree", "description": "右サイドパネルのファイルツリー、プランの使用量、星座バナー" }]
+}
