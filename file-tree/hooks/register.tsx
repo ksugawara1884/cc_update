@@ -35,7 +35,7 @@ const { theme } = makeColors({
 const LOOK: ThemeSetArgs = {
   colors: theme,
   overrideColorScheme: 'dark',
-  backdrop: { scene: 'constellations', glass: { blur: 6, opacity: 0.55 } },
+  backdrop: { scene: 'constellations', glass: { blur: 2, opacity: 0.2 } },
 }
 
 const join = (a: string, b: string) => a.replace(/\/+$/, '') + '/' + b
