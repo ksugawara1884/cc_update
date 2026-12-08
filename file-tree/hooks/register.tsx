@@ -133,10 +133,10 @@ export const register: Register = on => {
       <Box flexDirection="column">
         <Text bold>{base.split('/').pop() || '/'}</Text>
         <Text dimColor>追加先: {rel}</Text>
-        <Input key="newname" placeholder="名前を入力して Enter でファイル作成" onSubmit={v => create(v, false)} />
-        <Input key="newdir" placeholder="名前を入力して Enter でフォルダ作成" onSubmit={v => create(v, true)} />
+        <Input key="newname" placeholder="＋ ファイル名" onSubmit={v => create(v, false)} />
+        <Input key="newdir" placeholder="＋ フォルダ名" onSubmit={v => create(v, true)} />
         <Box>
-          <Button key="root" onPress={() => update($, target, () => base)}>ルートを追加先に</Button>
+          <Button key="root" onPress={() => update($, target, () => base)}>ルート</Button>
           <Button key="refresh" onPress={refresh}>更新</Button>
         </Box>
         {msg !== '' && <Text dimColor>{msg}</Text>}
