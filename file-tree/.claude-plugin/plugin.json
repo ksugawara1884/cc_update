@@ -1,0 +1,1 @@
+{ "name": "file-tree", "version": "0.1.0", "description": "右サイドパネルにフォルダのツリーを表示し、ファイル/フォルダの追加・削除ができる", "types": "./types/index.d.ts" }
