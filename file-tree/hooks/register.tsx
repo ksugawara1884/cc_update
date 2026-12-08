@@ -32,19 +32,14 @@ const { theme } = makeColors({
     },
   },
 })
-// 実験: 独自配色が面を不透明に塗って背景を隠していないか確かめるため、colors を外す
-void theme
 const LOOK: ThemeSetArgs = {
+  colors: theme,
   overrideColorScheme: 'dark',
-  backdrop: { scene: 'constellations', glass: { blur: 0, opacity: 0 } },
+  backdrop: { scene: 'constellations', glass: { blur: 2, opacity: 0.2 } },
 }
 
 const join = (a: string, b: string) => a.replace(/\/+$/, '') + '/' + b
 const IGNORE = new Set(['.git', 'node_modules'])
-
-const TEST = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="#ff0044"/></svg>'
-let calls = 0
-let seen = ''
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -64,9 +59,7 @@ export const register: Register = on => {
   on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
     if (e.surface !== 'desktop' && e.surface !== 'mobile') return next(e)
     const { Svg } = $.ui.resolve(e)
-    calls += 1
-    seen = e.surface + ' ' + e.requestId + ' ' + e.props.plugin
-    return <Svg source={TEST} alt="星座の夜空" />
+    return <Svg source={SCENE} alt="星座の夜空" />
   })
 
   on('command.run', { command: 'file-tree' }, async $ => {
@@ -140,7 +133,6 @@ export const register: Register = on => {
       <Box flexDirection="column">
         <Text bold>{base.split('/').pop() || '/'}</Text>
         <Text dimColor>追加先: {rel}</Text>
-        <Text dimColor>bg呼出 {calls} {seen}</Text>
         <Input key="newname" placeholder="＋ ファイル名" onSubmit={v => create(v, false)} />
         <Input key="newdir" placeholder="＋ フォルダ名" onSubmit={v => create(v, true)} />
         <Box>
