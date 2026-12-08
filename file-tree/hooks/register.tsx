@@ -130,7 +130,7 @@ export const register: Register = on => {
     const remove = async (p: string) => {
       if (arm !== p) return update($, armed, () => p)
       try {
-        await $.fs.remove(p)
+        await removeTree(p, 0)
         await say('削除: ' + p.split('/').pop())
         if (dest === p || dest.startsWith(p + '/')) await update($, target, () => base)
       } catch (err) {
@@ -138,6 +138,17 @@ export const register: Register = on => {
       }
       await update($, armed, () => '')
       await refresh()
+    }
+    // 中身のあるフォルダは、中身を先に消してから消す（リンクは辿らず、リンク自体を消す）
+    const removeTree = async (path: string, depth: number): Promise<void> => {
+      if (depth > 40) throw new Error('階層が深すぎます')
+      const entries = await $.fs.list(path)
+      for (const x of entries) {
+        const child = join(path, x.name)
+        if (x.kind === 'dir') await removeTree(child, depth + 1)
+        else await $.fs.remove(child)
+      }
+      await $.fs.remove(path)
     }
     const toggle = (p: string) =>
       update($, open, l => (l.includes(p) ? l.filter(x => x !== p) : [...l, p]))
