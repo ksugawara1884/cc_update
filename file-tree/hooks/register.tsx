@@ -42,6 +42,7 @@ const LOOK: ThemeSetArgs = {
 const join = (a: string, b: string) => a.replace(/\/+$/, '') + '/' + b
 const IGNORE = new Set(['.git', 'node_modules'])
 
+const TEST = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="#ff0044"/></svg>'
 let calls = 0
 let seen = ''
 
@@ -65,7 +66,7 @@ export const register: Register = on => {
     const { Svg } = $.ui.resolve(e)
     calls += 1
     seen = e.surface + ' ' + e.requestId + ' ' + e.props.plugin
-    return <Svg source={SCENE} alt="星座の夜空" isInteractive />
+    return <Svg source={TEST} alt="星座の夜空" isInteractive />
   })
 
   on('command.run', { command: 'file-tree' }, async $ => {
