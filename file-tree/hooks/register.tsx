@@ -83,8 +83,12 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'file-tree' }, async $ => {
-    await $.ui.open({ id: PANE, title: 'Files' })
-    return { text: 'ファイルツリーを開きました。' }
+    const opened = await $.ui.open({ id: PANE, title: 'Files' })
+    return {
+      text: opened.isPlaced
+        ? 'ファイルツリーを開きました。'
+        : 'パネルを置けませんでした: ' + opened.reason,
+    }
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
